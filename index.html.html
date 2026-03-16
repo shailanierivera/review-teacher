@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Teacher Dashboard — Review Session</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0f1117;--surface:#181c27;--surface2:#1f2436;--border:#2a3045;
+  --accent:#4f8ef7;--accent2:#34d399;--danger:#f87171;--warn:#fbbf24;
+  --text:#e8eaf0;--muted:#7a85a0;--mono:'DM Mono',monospace;
+  --font:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-left{display:flex;align-items:center;gap:.75rem;}
+.logo{font-size:15px;font-weight:600;color:var(--text);}
+.logo span{color:var(--accent);}
+.session-badge{font-size:11px;font-family:var(--mono);background:var(--surface2);border:1px solid var(--border);padding:3px 10px;border-radius:20px;color:var(--muted);}
+.session-badge.live{border-color:var(--accent2);color:var(--accent2);}
+.main{max-width:1000px;margin:0 auto;padding:1.5rem 1rem;}
+
+/* SETUP SCREEN */
+.setup-wrap{max-width:560px;margin:2rem auto;}
+.setup-title{font-size:22px;font-weight:600;margin-bottom:4px;}
+.setup-sub{font-size:13px;color:var(--muted);margin-bottom:1.5rem;}
+.setup-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1rem;}
+.setup-card h3{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.field{margin-bottom:10px;}
+.field label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px;}
+.field input,.field select{width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:var(--font);}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);}
+.hint{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;}
+
+.key-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-bottom:10px;}
+.key-item{display:flex;align-items:center;gap:6px;}
+.key-item label{font-size:11px;color:var(--muted);width:48px;flex-shrink:0;font-family:var(--mono);}
+.key-item select{flex:1;padding:5px 6px;font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--mono);}
+.key-item select:focus{outline:none;border-color:var(--accent);}
+
+.quick-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.btn-quick{padding:5px 12px;font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--muted);cursor:pointer;font-family:var(--font);}
+.btn-quick:hover{border-color:var(--accent);color:var(--accent);}
+.btn-quick.danger:hover{border-color:var(--danger);color:var(--danger);}
+
+.btn{width:100%;padding:12px;font-size:14px;font-weight:600;border-radius:10px;border:none;cursor:pointer;font-family:var(--font);transition:opacity .15s;}
+.btn:hover{opacity:.88;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-success{background:var(--accent2);color:#0f1117;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-outline:hover{border-color:var(--text);color:var(--text);opacity:1;}
+.btn-sm{width:auto;padding:7px 16px;font-size:13px;}
+
+/* DASHBOARD */
+.dash-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.dash-title{font-size:20px;font-weight:600;}
+.dash-sub{font-size:13px;color:var(--muted);margin-top:2px;}
+.dash-actions{display:flex;gap:8px;flex-shrink:0;}
+
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:1.25rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.stat-val{font-size:26px;font-weight:600;font-family:var(--mono);}
+.stat-label{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.05em;}
+.stat-val.green{color:var(--accent2);}
+.stat-val.blue{color:var(--accent);}
+.stat-val.red{color:var(--danger);}
+.stat-val.yellow{color:var(--warn);}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;}
+.section-head h2{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+
+.search-bar{padding:7px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:var(--font);width:220px;}
+.search-bar:focus{outline:none;border-color:var(--accent);}
+
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);background:var(--surface2);}
+tbody tr{border-bottom:1px solid var(--border);}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--surface2);}
+tbody td{padding:10px 14px;font-size:13px;color:var(--text);}
+.rank{font-family:var(--mono);color:var(--muted);font-size:12px;}
+.score-cell{font-family:var(--mono);font-weight:600;}
+.score-pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;font-family:var(--mono);}
+.pill-a{background:#065f3620;color:var(--accent2);border:1px solid #34d39940;}
+.pill-b{background:#1e40af20;color:var(--accent);border:1px solid #4f8ef740;}
+.pill-c{background:#92400e20;color:var(--warn);border:1px solid #fbbf2440;}
+.pill-f{background:#7f1d1d20;color:var(--danger);border:1px solid #f8717140;}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;}
+.dot-ans{background:var(--accent);}
+.dot-lck{background:var(--warn);}
+.dot-chk{background:var(--accent2);}
+
+.empty-state{padding:3rem;text-align:center;color:var(--muted);font-size:14px;}
+.empty-state .big{font-size:32px;margin-bottom:8px;}
+
+.live-dot{width:8px;height:8px;background:var(--accent2);border-radius:50%;display:inline-block;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* SUPABASE SETUP */
+.setup-info{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1rem;font-size:13px;line-height:1.7;color:var(--muted);}
+.setup-info a{color:var(--accent);text-decoration:none;}
+.setup-info a:hover{text-decoration:underline;}
+.setup-info code{font-family:var(--mono);background:var(--surface);padding:1px 6px;border-radius:4px;color:var(--text);font-size:12px;}
+.setup-info ol{margin-left:1rem;margin-top:.5rem;}
+.setup-info li{margin-bottom:4px;}
+.step-num{background:var(--accent);color:#fff;font-size:11px;font-weight:700;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-right:6px;vertical-align:middle;}
+
+.conn-status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);}
+.conn-dot.ok{background:var(--accent2);}
+.conn-dot.err{background:var(--danger);}
+
+@media(max-width:600px){
+  .topbar{padding:.6rem 1rem;}
+  .main{padding:1rem .75rem;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .dash-actions{width:100%;}
+  .dash-actions .btn{flex:1;}
+  table{font-size:12px;}
+  thead th,tbody td{padding:8px 10px;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">Review<span>Pro</span></div>
+    <div class="session-badge" id="topBadge">Teacher Dashboard</div>
+  </div>
+  <div class="conn-status"><div class="conn-dot" id="connDot"></div><span id="connLabel">Not connected</span></div>
+</div>
+
+<div class="main" id="main"></div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+let CFG = { url: '', key: '', table: 'review_answers' };
+let SESSION = { active: false, answerKey: {}, password: 'teacher123', sessionId: '', phase: 'setup' };
+let students = [];
+let pollTimer = null;
+
+function saveConfig() { try { localStorage.setItem('rp_cfg', JSON.stringify(CFG)); } catch(e){} }
+function loadConfig() { try { const d = localStorage.getItem('rp_cfg'); if(d) CFG = {...CFG, ...JSON.parse(d)}; } catch(e){} }
+function saveSession() { try { localStorage.setItem('rp_session', JSON.stringify(SESSION)); } catch(e){} }
+function loadSession() { try { const d = localStorage.getItem('rp_session'); if(d) SESSION = {...SESSION, ...JSON.parse(d)}; } catch(e){} }
+
+loadConfig(); loadSession();
+
+// ─── SUPABASE API ─────────────────────────────────────────────────────────────
+async function sbRequest(method, path, body) {
+  const res = await fetch(CFG.url + '/rest/v1/' + path, {
+    method, headers: {
+      'apikey': CFG.key, 'Authorization': 'Bearer ' + CFG.key,
+      'Content-Type': 'application/json', 'Prefer': 'return=representation'
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (!res.ok) { const t = await res.text(); throw new Error(t); }
+  return res.status === 204 ? [] : res.json();
+}
+
+async function testConnection() {
+  try {
+    await sbRequest('GET', CFG.table + '?limit=1');
+    setConn(true); return true;
+  } catch(e) { setConn(false); return false; }
+}
+
+async function pushSession() {
+  const payload = {
+    session_id: SESSION.sessionId,
+    student_name: '__SESSION__',
+    answers: JSON.stringify(SESSION.answerKey),
+    score: -1,
+    status: SESSION.active ? 'open' : 'closed',
+    locked_at: new Date().toISOString()
+  };
+  const existing = await sbRequest('GET', CFG.table + '?session_id=eq.' + SESSION.sessionId + '&student_name=eq.__SESSION__');
+  if (existing.length > 0) {
+    await sbRequest('PATCH', CFG.table + '?session_id=eq.' + SESSION.sessionId + '&student_name=eq.__SESSION__', payload);
+  } else {
+    await sbRequest('POST', CFG.table, payload);
+  }
+}
+
+async function fetchStudents() {
+  const rows = await sbRequest('GET', CFG.table + '?session_id=eq.' + SESSION.sessionId + '&student_name=neq.__SESSION__&order=locked_at.asc');
+  students = rows;
+  renderDashboard();
+}
+
+async function clearSession() {
+  await sbRequest('DELETE', CFG.table + '?session_id=eq.' + SESSION.sessionId);
+}
+
+function setConn(ok) {
+  document.getElementById('connDot').className = 'conn-dot ' + (ok ? 'ok' : 'err');
+  document.getElementById('connLabel').textContent = ok ? 'Connected' : 'Not connected';
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  const m = document.getElementById('main');
+  m.innerHTML = '';
+  if (!CFG.url || !CFG.key) { renderConnSetup(m); return; }
+  if (SESSION.phase === 'setup') { renderSetup(m); return; }
+  renderDashboard();
+}
+
+function renderConnSetup(m) {
+  m.innerHTML = `
+    <div class="setup-wrap">
+      <div class="setup-title">Connect to Database</div>
+      <div class="setup-sub">One-time setup — takes about 3 minutes</div>
+      <div class="setup-info">
+        <strong style="color:var(--text);">How to get your free Supabase database:</strong>
+        <ol>
+          <li>Go to <a href="https://supabase.com" target="_blank">supabase.com</a> → Sign up free</li>
+          <li>Create a new project (any name, any password)</li>
+          <li>Go to <strong>SQL Editor</strong> and run this query:<br/>
+            <code style="display:block;margin-top:6px;padding:8px;white-space:pre-wrap;">CREATE TABLE review_answers (
+  id bigserial primary key,
+  session_id text,
+  student_name text,
+  answers jsonb,
+  score int,
+  status text,
+  locked_at timestamptz default now()
+);
+ALTER TABLE review_answers ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "public access" ON review_answers FOR ALL USING (true) WITH CHECK (true);</code>
+          </li>
+          <li>Go to <strong>Project Settings → API</strong></li>
+          <li>Copy your <strong>Project URL</strong> and <strong>anon/public key</strong> below</li>
+        </ol>
+      </div>
+      <div class="setup-card">
+        <h3>Supabase credentials</h3>
+        <div class="field"><label>Project URL</label><input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co" value="${CFG.url}"/></div>
+        <div class="field"><label>Anon / Public Key</label><input type="text" id="sbKey" placeholder="eyJ..." value="${CFG.key}"/></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveAndConnect()">Connect & Continue →</button>
+    </div>
+  `;
+}
+
+async function saveAndConnect() {
+  CFG.url = document.getElementById('sbUrl').value.trim().replace(/\/$/,'');
+  CFG.key = document.getElementById('sbKey').value.trim();
+  saveConfig();
+  const ok = await testConnection();
+  if (ok) { render(); }
+  else { alert('Could not connect. Please check your URL and key, and make sure you ran the SQL query.'); }
+}
+
+function renderSetup(m) {
+  const N = 50;
+  let keyHtml = '';
+  for (let i = 1; i <= N; i++) {
+    const cur = SESSION.answerKey[i] || '';
+    keyHtml += `<div class="key-item"><label>Item ${i}</label><select onchange="setKey(${i},this.value)">
+      <option value="">—</option>
+      ${['A','B','C','D'].map(c=>`<option value="${c}"${cur===c?' selected':''}>${c}</option>`).join('')}
+    </select></div>`;
+  }
+  m.innerHTML = `
+    <div class="setup-wrap">
+      <div class="setup-title">New Review Session</div>
+      <div class="setup-sub">Set your answer key and password, then open the session for students.</div>
+      <div class="setup-card">
+        <h3>Session settings</h3>
+        <div class="field"><label>Teacher password (to reveal scores)</label>
+          <input type="text" id="pw" value="${SESSION.password}" placeholder="Enter a password" autocomplete="off"/>
+          <div class="hint">Students won't see this. You enter it on their screen to reveal their score.</div>
+        </div>
+        <div class="field"><label>Session name / quiz title (optional)</label>
+          <input type="text" id="sessName" placeholder="e.g. Midterm Review — Unit 3" value="${SESSION.sessionId.startsWith('sess_') ? '' : SESSION.sessionId}"/>
+        </div>
+      </div>
+      <div class="setup-card">
+        <h3>Answer key — 50 items (Multiple Choice)</h3>
+        <div class="quick-row">
+          <button class="btn-quick" onclick="fillAll('A')">All A</button>
+          <button class="btn-quick" onclick="fillAll('B')">All B</button>
+          <button class="btn-quick" onclick="fillAll('C')">All C</button>
+          <button class="btn-quick" onclick="fillAll('D')">All D</button>
+          <button class="btn-quick danger" onclick="clearAll()">Clear</button>
+        </div>
+        <div class="key-grid" id="keyGrid">${keyHtml}</div>
+      </div>
+      <button class="btn btn-success" onclick="openSession()">Open Session for Students ▶</button>
+    </div>
+  `;
+}
+
+function setKey(id, v) { SESSION.answerKey[id] = v; }
+function fillAll(v) { for(let i=1;i<=50;i++) SESSION.answerKey[i]=v; renderSetup(document.getElementById('main')); }
+function clearAll() { SESSION.answerKey={}; renderSetup(document.getElementById('main')); }
+
+async function openSession() {
+  SESSION.password = document.getElementById('pw').value || 'teacher123';
+  const name = document.getElementById('sessName').value.trim();
+  SESSION.sessionId = name || ('sess_' + Date.now());
+  SESSION.active = true;
+  SESSION.phase = 'dashboard';
+  // Embed password into answerKey so student page can verify
+  SESSION.answerKey._password = SESSION.password;
+  saveSession();
+  await pushSession();
+  startPolling();
+  document.getElementById('topBadge').textContent = SESSION.sessionId;
+  document.getElementById('topBadge').className = 'session-badge live';
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const m = document.getElementById('main');
+  const locked = students.filter(s=>s.status==='locked').length;
+  const checked = students.filter(s=>s.status==='checked').length;
+  const answering = students.filter(s=>s.status==='answering').length;
+  const total = students.length;
+  const scores = students.filter(s=>s.score>=0).map(s=>s.score);
+  const avg = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length*10)/10 : '—';
+  const top = scores.length ? Math.max(...scores) : '—';
+
+  const search = (window._search||'').toLowerCase();
+  const filtered = search ? students.filter(s=>s.student_name.toLowerCase().includes(search)) : students;
+  const sorted = [...filtered].sort((a,b)=>(b.score||0)-(a.score||0));
+
+  let rows = '';
+  if (sorted.length === 0) {
+    rows = `<tr><td colspan="6"><div class="empty-state"><div class="big">👀</div>Waiting for students to join…<br/><small style="font-size:12px;margin-top:4px;display:block;">Share the student link — they'll appear here once they start answering.</small></div></td></tr>`;
+  } else {
+    sorted.forEach((s,i) => {
+      const pct = s.score >= 0 ? Math.round(s.score/50*100) : null;
+      const grade = pct !== null ? getGrade(pct) : '—';
+      const pillClass = pct===null?'pill-f':pct>=80?'pill-a':pct>=70?'pill-b':pct>=60?'pill-c':'pill-f';
+      const scoreText = s.score >= 0 ? `${s.score}/50` : '—';
+      const statusDot = s.status==='answering'?'dot-ans':s.status==='locked'?'dot-lck':'dot-chk';
+      const statusText = s.status==='answering'?'Answering':s.status==='locked'?'Locked':'Checked';
+      rows += `<tr>
+        <td class="rank">${i+1}</td>
+        <td style="font-weight:500;">${s.student_name}</td>
+        <td><span class="status-dot ${statusDot}"></span>${statusText}</td>
+        <td class="score-cell">${scoreText}</td>
+        <td>${pct!==null?pct+'%':'—'}</td>
+        <td><span class="score-pill ${pillClass}">${grade}</span></td>
+      </tr>`;
+    });
+  }
+
+  m.innerHTML = `
+    <div class="dash-header">
+      <div>
+        <div class="dash-title"><span class="live-dot"></span> Live Session</div>
+        <div class="dash-sub">${SESSION.sessionId} &nbsp;·&nbsp; Password: <code style="font-family:var(--mono);background:var(--surface2);padding:1px 8px;border-radius:4px;font-size:12px;">${SESSION.password}</code></div>
+      </div>
+      <div class="dash-actions">
+        <button class="btn btn-outline btn-sm" onclick="endSession()">End Session</button>
+        <button class="btn btn-primary btn-sm" onclick="newSession()">New Session</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val blue">${total}</div><div class="stat-label">Students joined</div></div>
+      <div class="stat-card"><div class="stat-val yellow">${locked}</div><div class="stat-label">Answers locked</div></div>
+      <div class="stat-card"><div class="stat-val green">${checked}</div><div class="stat-label">Scores revealed</div></div>
+      <div class="stat-card"><div class="stat-val">${avg}</div><div class="stat-label">Average score</div></div>
+      <div class="stat-card"><div class="stat-val green">${top}</div><div class="stat-label">Top score</div></div>
+    </div>
+    <div class="section-head">
+      <h2>Student results</h2>
+      <input class="search-bar" placeholder="Search student…" value="${window._search||''}" oninput="window._search=this.value;renderDashboard();"/>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Student name</th><th>Status</th><th>Score</th><th>Percent</th><th>Grade</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function getGrade(pct) {
+  if(pct>=97)return'A+';if(pct>=93)return'A';if(pct>=90)return'A-';
+  if(pct>=87)return'B+';if(pct>=83)return'B';if(pct>=80)return'B-';
+  if(pct>=77)return'C+';if(pct>=73)return'C';if(pct>=70)return'C-';
+  if(pct>=67)return'D+';if(pct>=60)return'D';return'F';
+}
+
+function startPolling() {
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(fetchStudents, 3000);
+}
+
+async function endSession() {
+  if(!confirm('End this session? Students will no longer be able to submit.')) return;
+  SESSION.active = false;
+  await pushSession();
+  stopPolling();
+}
+
+function stopPolling() { if(pollTimer){clearInterval(pollTimer);pollTimer=null;} }
+
+async function newSession() {
+  if(!confirm('Start a new session? This will clear all student data for the current session.')) return;
+  stopPolling();
+  await clearSession();
+  SESSION = { active: false, answerKey: {}, password: SESSION.password, sessionId: '', phase: 'setup' };
+  students = [];
+  saveSession();
+  document.getElementById('topBadge').textContent = 'Teacher Dashboard';
+  document.getElementById('topBadge').className = 'session-badge';
+  render();
+}
+
+// Init
+(async () => {
+  if(CFG.url && CFG.key) {
+    const ok = await testConnection();
+    if(ok && SESSION.phase === 'dashboard') { startPolling(); fetchStudents(); }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
